@@ -9,7 +9,7 @@ import { startTokenRefresh, stopTokenRefresh } from './utils/tokenRefresh';
 const ChatWidget = React.lazy(() => import('./components/ChatWidget/ChatWidget.jsx'));
 
 // The only pages a bda_manager may open (matches their nav in PortalNav).
-const BDA_MANAGER_PATHS = ['/client-job-analysis', '/jobs-added', '/manager-dashboard', '/operators-performance-report', '/clients/new'];
+const BDA_MANAGER_PATHS = ['/client-job-analysis', '/jobs-added', '/manager-dashboard', '/clients/new'];
 
 function App() {
   const [user, setUser] = useState(() => {
