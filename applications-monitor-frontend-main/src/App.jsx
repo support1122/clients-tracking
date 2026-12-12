@@ -8,6 +8,9 @@ import { startTokenRefresh, stopTokenRefresh } from './utils/tokenRefresh';
 // Lazy so the chat bundle (framer-motion etc.) never blocks first paint
 const ChatWidget = React.lazy(() => import('./components/ChatWidget/ChatWidget.jsx'));
 
+// The only pages a bda_manager may open (matches their nav in PortalNav).
+const BDA_MANAGER_PATHS = ['/client-job-analysis', '/jobs-added', '/manager-dashboard', '/operators-performance-report', '/clients/new'];
+
 function App() {
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem('user');
@@ -31,7 +34,9 @@ function App() {
 
         // Only redirect from root path - run once on mount
         if (initialPath.current === '/') {
-          if (userData.role === 'bda') {
+          if (userData.role === 'bda_manager') {
+            navigate('/client-job-analysis');
+          } else if (userData.role === 'bda') {
             navigate('/attendance');
           } else if (userData.role === 'admin') {
             navigate('/admin-dashboard');
@@ -99,7 +104,9 @@ function App() {
     setUser(userData);
 
     // Navigate based on user role
-    if (userData.role === 'bda') {
+    if (userData.role === 'bda_manager') {
+      navigate('/client-job-analysis');
+    } else if (userData.role === 'bda') {
       navigate('/attendance');
     } else if (userData.role === 'admin') {
       navigate('/admin-dashboard');
@@ -135,6 +142,9 @@ function App() {
   }
 
   if (!user) return <Login onLogin={handleLogin} />;
+  if (user.role === 'bda_manager' && !BDA_MANAGER_PATHS.includes(location.pathname)) {
+    return <Navigate to="/client-job-analysis" replace />;
+  }
   if (user.role === 'bda') {
     if (!['/attendance', '/attendance/leaves', '/attendance/today'].includes(location.pathname)) return <Navigate to="/attendance" replace />;
     return (
@@ -238,6 +248,8 @@ function App() {
   const roleLabel =
     user.role === 'operations_intern'
       ? 'Operations Intern'
+      : user.role === 'bda_manager'
+        ? 'BDA Manager'
       : user.role === 'csm'
         ? 'CSM'
         : user.role === 'onboarding_team'
@@ -305,8 +317,12 @@ function App() {
                   </button>
                 </Link>
               )}
-              <Link className="px-4 py-2 bg-blue-600 text-white rounded-lg" to={user.role === 'admin' ? '/attendance/admin/leaves' : '/attendance'}>Leaves</Link>
-                <ConnectGmailButton />
+              {user.role !== 'bda_manager' && (
+                <>
+                  <Link className="px-4 py-2 bg-blue-600 text-white rounded-lg" to={user.role === 'admin' ? '/attendance/admin/leaves' : '/attendance'}>Leaves</Link>
+                  <ConnectGmailButton />
+                </>
+              )}
               <button
                 onClick={handleLogout}
                 className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm"

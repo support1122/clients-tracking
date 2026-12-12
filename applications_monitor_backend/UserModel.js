@@ -14,7 +14,7 @@ export const UserSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ["admin", "team_lead", "operations_intern", "onboarding_team", "csm", "bda"],
+    enum: ["admin", "team_lead", "operations_intern", "onboarding_team", "csm", "bda", "bda_manager"],
     required: true,
     default: "team_lead"
   },
