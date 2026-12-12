@@ -1154,6 +1154,7 @@ export default function ClientJobAnalysis() {
   );
 
   const isAdmin = userRole === 'admin';
+  const bdaManager = isBdaManager();
   // Same people who manage JobRight credentials; the backend enforces it too.
   const canManageAppPassword = userRole === 'admin' || userRole === 'team_lead';
 
@@ -1538,6 +1539,9 @@ export default function ClientJobAnalysis() {
                   />
                 </th>
                 <th className="px-1.5 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-700 w-[96px]">
+                  {bdaManager ? (
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-700">Status</span>
+                  ) : (
                   <HeaderFilter
                     label="Status"
                     value={statusFilter}
@@ -1548,6 +1552,7 @@ export default function ClientJobAnalysis() {
                       { value: 'inactive', label: 'Inactive' }
                     ]}
                   />
+                  )}
                 </th>
                 <th className="px-1.5 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-700 w-[86px] leading-tight">
                   <HeaderFilter
@@ -1565,6 +1570,9 @@ export default function ClientJobAnalysis() {
                   />
                 </th>
                 <th className="px-1.5 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-700 w-[98px]">
+                  {bdaManager ? (
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-700">Pause / Unpause / New</span>
+                  ) : (
                   <HeaderFilter
                     label="Pause / Unpause / New"
                     value={phaseFilter}
@@ -1576,6 +1584,7 @@ export default function ClientJobAnalysis() {
                       { value: 'unpaused', label: 'Unpaused' }
                     ]}
                   />
+                  )}
                 </th>
                 <th className="px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-700 w-[118px]">
                   <HeaderFilter
@@ -1714,7 +1723,7 @@ export default function ClientJobAnalysis() {
                     ]}
                   />
                 </th>
-                <th className="px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-700">
+                {!bdaManager && (                <th className="px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-700">
                   <div className="flex flex-col items-start gap-1">
                     <span
                       className="whitespace-nowrap"
@@ -1743,7 +1752,7 @@ export default function ClientJobAnalysis() {
                       {sinceSortDir === 'asc' ? '▲ Shortest' : sinceSortDir === 'desc' ? '▼ Longest' : '↕ Sort'}
                     </button>
                   </div>
-                </th>
+                </th>)}
                 <th className="px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-700">
                   <div className="flex items-center gap-2">
                     <span
@@ -2237,7 +2246,7 @@ export default function ClientJobAnalysis() {
                         </button>
                       )}
                     </td>
-                    <td className="px-2 py-1 text-right">
+                    {!bdaManager && (<td className="px-2 py-1 text-right">
                       {r.daysSinceFirstApplication == null ? (
                         <span className="text-slate-400" title="No application submitted yet">—</span>
                       ) : (
@@ -2251,7 +2260,7 @@ export default function ClientJobAnalysis() {
                           {formatSinceFirstApply(r.daysSinceFirstApplication)}
                         </span>
                       )}
-                    </td>
+                    </td>)}
                     <td className={`px-2 py-1 font-semibold text-right ${date ? (r.appliedOnDate > 0 ? 'text-blue-800' : 'text-slate-500') : ''}`}>
                       {date ? (
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] ${r.appliedOnDate > 0 ? 'bg-blue-100 border border-blue-300' : 'bg-slate-100 border border-slate-300 text-slate-600'}`}>
