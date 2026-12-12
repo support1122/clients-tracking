@@ -30,6 +30,10 @@ function navItemsFor(user) {
   const isTeamLead = role === 'team_lead';
   const isOpsIntern = role === 'operations_intern';
 
+  if (role === 'bda_manager') {
+    return ['analysis', 'jobsAdded', 'managers', 'performance', 'register'].map((key) => ITEMS[key]);
+  }
+
   if (isOpsIntern || isTeamLead || isCsm) {
     const keys = [];
     if (isOpsIntern) keys.push('performanceReport');

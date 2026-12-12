@@ -78,6 +78,10 @@ function rowClientStatus(r) {
 function rowPhase(r) {
   return r.onboardingPhase ? 'new' : r.isPaused ? 'paused' : 'unpaused';
 }
+// bda_manager only ever sees clients we owe work to: Active + Unpaused (not New/Paused).
+function isBdaManager() {
+  try { return JSON.parse(localStorage.getItem('user') || '{}')?.role === 'bda_manager'; } catch { return false; }
+}
 
 // Canonical plan bucket for the PLAN column filter. Deliberately uses the same
 // substring matching as computeRowDerived's cap math, so a row can never be
@@ -439,7 +443,11 @@ export default function ClientJobAnalysis() {
       // poll arriving first would briefly revert the optimistic row.
       if (seq < appliedSeqRef.current || (silent && seq !== reqSeqRef.current)) return;
       appliedSeqRef.current = seq;
-      const newRows = data.rows || [];
+      let newRows = data.rows || [];
+      const restricted = isBdaManager();
+      if (restricted) {
+        newRows = newRows.filter(r => rowClientStatus(r) === 'active' && rowPhase(r) === 'unpaused');
+      }
 
       if (!selected) {
         // Initial load (no date filter): capture canonical lastAppliedOperatorName
@@ -455,7 +463,9 @@ export default function ClientJobAnalysis() {
         })));
       }
 
-      if (data.summary) setSummaryCounts(data.summary);
+      if (restricted) {
+        setSummaryCounts(prev => ({ ...prev, active: newRows.length, inactive: 0, new: 0, paused: 0, unpaused: newRows.length }));
+      } else if (data.summary) setSummaryCounts(data.summary);
       const gen = data.generatedAt ? Date.parse(data.generatedAt) : NaN;
       setDataUpdatedAt(Number.isFinite(gen) ? gen : Date.now());
       lastOkAtRef.current = Date.now();

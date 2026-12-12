@@ -2393,7 +2393,7 @@ const login = async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const rolesRequiringSecondStep = ['bda', 'team_lead', 'operations_intern', 'onboarding_team', 'csm', 'admin'];
+    const rolesRequiringSecondStep = ['bda', 'bda_manager', 'team_lead', 'operations_intern', 'onboarding_team', 'csm', 'admin'];
     if (rolesRequiringSecondStep.includes(user.role)) {
       let secondStepOk = false;
       if (trustToken) {
@@ -2545,7 +2545,7 @@ const generateSessionKey = async (req, res) => {
 
     const user = await UserModel.findOne({
       email: userEmail.toLowerCase(),
-      role: { $in: ['bda', 'team_lead', 'operations_intern', 'onboarding_team', 'csm'] },
+      role: { $in: ['bda', 'bda_manager', 'team_lead', 'operations_intern', 'onboarding_team', 'csm'] },
       isActive: true
     }).lean();
 
@@ -2744,7 +2744,7 @@ const verifyCredentials = async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const rolesRequiringSecondStep = ['bda', 'team_lead', 'operations_intern', 'onboarding_team', 'csm'];
+    const rolesRequiringSecondStep = ['bda', 'bda_manager', 'team_lead', 'operations_intern', 'onboarding_team', 'csm'];
     const needSecondStep = rolesRequiringSecondStep.includes(user.role);
 
     res.status(200).json({
@@ -4179,7 +4179,31 @@ function freshPausedDaysFromRow(row) {
 // (avoids a thundering herd of full-collection scans when the cache is empty).
 const _analysisInFlight = new Map();
 
-app.post('/api/analytics/client-job-analysis', async (req, res) => {
+// bda_manager may only see Active + Unpaused clients. Enforced here on the way out so the
+// shared cache stays full-fidelity for everyone else and the raw payload never reaches them.
+const restrictAnalysisForBdaManager = (req, res, next) => {
+  if (req.user?.role !== 'bda_manager') return next();
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    if (body && Array.isArray(body.rows)) {
+      const rows = body.rows.filter((r) => {
+        const st = String(r.status ?? '').trim().toLowerCase();
+        return st !== 'inactive' && !r.isPaused && !r.onboardingPhase;
+      });
+      body = {
+        ...body,
+        rows,
+        summary: body.summary
+          ? { ...body.summary, active: rows.length, inactive: 0, new: 0, paused: 0, unpaused: rows.length }
+          : body.summary,
+      };
+    }
+    return origJson(body);
+  };
+  next();
+};
+
+app.post('/api/analytics/client-job-analysis', optionalVerifyToken, restrictAnalysisForBdaManager, async (req, res) => {
   try {
     const { date, refresh } = req.body || {};
     const cacheKey = date || '__all__';
