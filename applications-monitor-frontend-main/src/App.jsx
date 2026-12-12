@@ -249,7 +249,7 @@ function App() {
     user.role === 'operations_intern'
       ? 'Operations Intern'
       : user.role === 'bda_manager'
-        ? 'BDA Manager'
+        ? 'User'
       : user.role === 'csm'
         ? 'CSM'
         : user.role === 'onboarding_team'
@@ -264,6 +264,9 @@ function App() {
           <div className="flex justify-between items-center py-3">
             <div className="flex items-center gap-3">
               {/* Logo */}
+              {user.role === 'bda_manager' ? (
+                <img src="/flashfire-logo.jpg" alt="FlashFire" className="w-8 h-8 rounded-lg object-cover" />
+              ) : (
               <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M4 2h12v4H8v4h6v4H8v8H4V2z" />
@@ -271,6 +274,7 @@ function App() {
                   <path d="M18 6c1 1 2 3 1 5-0.5 1-1.5 1.5-2.5 1.5 1-1 1.5-2.5 0.5-3.5-0.5-0.5-1-1-0.5-1.5 0.5-0.5 1-1 1.5-1.5z" />
                 </svg>
               </div>
+              )}
               <div>
                 <h1 className="text-lg font-semibold text-gray-900">Client Tracking Portal</h1>
                 <p className="text-sm text-gray-600">{roleLabel}: {user.email}</p>

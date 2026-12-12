@@ -2081,7 +2081,7 @@ const inactiveClients = clientsPostFilter.filter(c => c.status?.toLowerCase() ==
       <div className="absolute top-4 right-4 z-30 flex gap-2" />
 
       {/* Top Bar Menu */}
-      <div className="mb-4 rounded-xl border border-slate-200 bg-blue-50 shadow-sm px-3 py-2">
+      <div className={`mb-4 rounded-xl border border-slate-200 bg-blue-50 shadow-sm px-3 py-2 ${JSON.parse(localStorage.getItem('user') || '{}')?.role === 'bda_manager' ? 'hidden' : ''}`}>
         <div className="flex flex-wrap gap-2 justify-center">
           {(() => {
             const navUser = JSON.parse(localStorage.getItem('user') || '{}');

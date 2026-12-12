@@ -1336,7 +1336,7 @@ export default function ClientJobAnalysis() {
             nothing added in the last day, and which have job cards sitting in
             the saved column with nothing applied today. Rendered for every role,
             not just admins — the operators are the ones who can act on it. */}
-        {alertRows.length > 0 && !alertsMuted && (
+        {alertRows.length > 0 && !alertsMuted && !isBdaManager() && (
           <div className={`mx-4 mt-3 rounded-lg border border-rose-200 bg-rose-50/60 overflow-hidden transition-opacity ${loading ? 'opacity-50' : ''}`}>
             <div className="flex items-center gap-3 px-3 py-2 flex-wrap">
               <button
@@ -1425,7 +1425,7 @@ export default function ClientJobAnalysis() {
 
         {/* Muted: leave one quiet line so the panel can be brought back without
             a reload, and so a hidden problem is never fully invisible. */}
-        {alertRows.length > 0 && alertsMuted && (
+        {alertRows.length > 0 && alertsMuted && !isBdaManager() && (
           <div className="mx-4 mt-3 text-[11px] text-slate-500 flex items-center gap-2">
             <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
             {alertRows.length} client{alertRows.length === 1 ? '' : 's'} need attention.
