@@ -390,7 +390,7 @@ export default function AdminDashboard() {
                     <option value="onboarding_team">Onboarding Team</option>
                     <option value="csm">CSM</option>
                     <option value="bda">BDA (attendance only)</option>
-                    <option value="bda_manager">BDA Manager (5 tabs only)</option>
+                    <option value="bda_manager">User (5 tabs only)</option>
                   </select>
                 </div>
                 {newUser.role === 'onboarding_team' && (
@@ -488,7 +488,7 @@ export default function AdminDashboard() {
                               ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-blue-100 text-blue-800'
                           }`}>
-                            {user.role === 'operations_intern' ? 'Operations Intern' : user.role === 'team_lead' ? 'Team Lead' : user.role === 'onboarding_team' ? 'Onboarding' : user.role === 'csm' ? 'CSM' : user.role === 'bda' ? 'BDA' : user.role === 'bda_manager' ? 'BDA Manager' : user.role}
+                            {user.role === 'operations_intern' ? 'Operations Intern' : user.role === 'team_lead' ? 'Team Lead' : user.role === 'onboarding_team' ? 'Onboarding' : user.role === 'csm' ? 'CSM' : user.role === 'bda' ? 'BDA' : user.role === 'bda_manager' ? 'User' : user.role}
                           </span>
                           {user.role === 'onboarding_team' && user.onboardingSubRole && (
                             <span className="inline-flex px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-700">
