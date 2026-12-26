@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { CLIENT_COUNTRIES, GULF_COUNTRIES } from '../utils/countries';
 import Layout from './Layout';
 import toast from 'react-hot-toast';
 import JobrightCredsBody from './JobrightCredsBody.jsx';
@@ -777,7 +778,7 @@ export default function ClientJobAnalysis() {
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) throw new Error(data.error || 'Failed to save');
       const next =
-        ['USA', 'Canada', 'UK', 'Australia', 'Europe'].includes(data.clientCountry)
+        CLIENT_COUNTRIES.includes(data.clientCountry)
           ? data.clientCountry
           : null;
       setRows((prev) =>
@@ -1012,13 +1013,9 @@ export default function ClientJobAnalysis() {
 
   // Country counts computed from all rows (not filtered) so the badges always show totals
   const countryCounts = useMemo(() => {
-    const counts = { USA: 0, Canada: 0, UK: 0, Australia: 0, Europe: 0, blank: 0 };
+    const counts = { ...Object.fromEntries(CLIENT_COUNTRIES.map((c) => [c, 0])), blank: 0 };
     for (const r of rows) {
-      if (r.clientCountry === 'USA') counts.USA++;
-      else if (r.clientCountry === 'Canada') counts.Canada++;
-      else if (r.clientCountry === 'UK') counts.UK++;
-      else if (r.clientCountry === 'Australia') counts.Australia++;
-      else if (r.clientCountry === 'Europe') counts.Europe++;
+      if (CLIENT_COUNTRIES.includes(r.clientCountry)) counts[r.clientCountry]++;
       else counts.blank++;
     }
     return counts;
@@ -1256,6 +1253,7 @@ export default function ClientJobAnalysis() {
               { key: 'UK', label: 'UK', color: 'text-purple-600' },
               { key: 'Australia', label: 'Australia', color: 'text-emerald-600' },
               { key: 'Europe', label: 'Europe', color: 'text-amber-600' },
+              ...GULF_COUNTRIES.map((c) => ({ key: c, label: c, color: 'text-teal-600' })),
               { key: 'blank', label: 'Blank', color: 'text-gray-400' },
             ].map(({ key, label, color }) => (
               <button
@@ -1564,6 +1562,7 @@ export default function ClientJobAnalysis() {
                       { value: 'UK', label: `UK (${countryCounts.UK})` },
                       { value: 'Australia', label: `Australia (${countryCounts.Australia})` },
                       { value: 'Europe', label: `Europe (${countryCounts.Europe})` },
+                      ...GULF_COUNTRIES.map((c) => ({ value: c, label: `${c} (${countryCounts[c]})` })),
                       { value: 'blank', label: `Blank (${countryCounts.blank})` },
                     ]}
                   />
@@ -1952,7 +1951,7 @@ export default function ClientJobAnalysis() {
                       {userRole === 'admin' ? (
                         <select
                           value={
-                            ['USA', 'Canada', 'UK', 'Australia', 'Europe'].includes(r.clientCountry)
+                            CLIENT_COUNTRIES.includes(r.clientCountry)
                               ? r.clientCountry
                               : ''
                           }
@@ -1967,10 +1966,11 @@ export default function ClientJobAnalysis() {
                           <option value="UK">UK</option>
                           <option value="Australia">Australia</option>
                           <option value="Europe">Europe</option>
+                          {GULF_COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                       ) : (
                         <span className="text-[11px] text-slate-700">
-                          {['USA', 'Canada', 'UK', 'Australia', 'Europe'].includes(r.clientCountry)
+                          {CLIENT_COUNTRIES.includes(r.clientCountry)
                             ? r.clientCountry
                             : '—'}
                         </span>

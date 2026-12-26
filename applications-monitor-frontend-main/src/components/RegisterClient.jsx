@@ -692,6 +692,12 @@ const RegisterClient = () => {
                         <option value="AUD">AUD (Australian Dollar)</option>
                         <option value="£">£ (Pound)</option>
                         <option value="€">€ (Euro)</option>
+                        <option value="AED">AED (UAE Dirham)</option>
+                        <option value="SAR">SAR (Saudi Riyal)</option>
+                        <option value="QAR">QAR (Qatari Riyal)</option>
+                        <option value="KWD">KWD (Kuwaiti Dinar)</option>
+                        <option value="BHD">BHD (Bahraini Dinar)</option>
+                        <option value="OMR">OMR (Omani Rial)</option>
                       </select>
                     </div>
                     <div className="col-span-2">
@@ -787,6 +793,12 @@ const RegisterClient = () => {
                       <option value="Canada">🇨🇦 Canada</option>
                       <option value="Australia">🇦🇺 Australia</option>
                       <option value="Europe">🇪🇺 Europe</option>
+                      <option value="UAE">🇦🇪 UAE</option>
+                      <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+                      <option value="Qatar">🇶🇦 Qatar</option>
+                      <option value="Kuwait">🇰🇼 Kuwait</option>
+                      <option value="Bahrain">🇧🇭 Bahrain</option>
+                      <option value="Oman">🇴🇲 Oman</option>
                     </select>
                   </div>
 

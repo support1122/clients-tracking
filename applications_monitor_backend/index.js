@@ -7,6 +7,7 @@ import { notifyPaid, remindPaid } from './discordBot/paidNotice.js';
 import { createPaidNoticeDeps } from './discordBot/paidNoticeDeps.js';
 import { createAutoOnboard, secretsEqual as autoOnboardSecretsEqual, DEFAULT_DASHBOARD_PASSWORD } from './utils/autoOnboard.js';
 import { lookupCrmEmail, countryFromPhone } from './utils/crmLookup.js';
+import { CLIENT_COUNTRIES, GULF_CURRENCIES, GULF_COUNTRY_BY_CURRENCY } from './utils/countries.js';
 import { createDiscordApi } from './discordBot/discordApi.js';
 import { loadOnboardingConfig } from './discordBot/config.js';
 import { runOnboardingSweep } from './discordBot/onboardingSweep.js';
@@ -559,7 +560,8 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
   const type = metadata.type || 'upgrade';
   const addonApps = metadata.addon; // e.g. '250', '500', '1000'
   const currency = (session.currency || 'usd').toUpperCase();
-  const amountPaid = ((session.amount_total || 0) / 100).toFixed(2);
+  // KWD, BHD and OMR have 3 decimal places in Stripe; the rest have 2.
+  const amountPaid = ((session.amount_total || 0) / (['KWD', 'BHD', 'OMR'].includes(currency) ? 1000 : 100)).toFixed(2);
   const currentDate = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
 
   // Read plan from metadata, or fall back to Stripe line items (e.g. "Prime Plan" → "prime")
@@ -619,7 +621,7 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
         return res.status(200).json({ received: true, warning: 'unknown plan' });
       }
       const { planType: planTypeLower, planPrice, planLabel: capitalizedPlan } = planFields;
-      const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD/gi, '') || '0');
+      const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD|AED|SAR|QAR|KWD|BHD|OMR/gi, '') || '0');
       const currentPlanPrice = existingClient.planPrice || 0;
       const newAmountPaid = currentAmountPaid + (planPrice - currentPlanPrice);
       const planChanged = String(existingClient.planType || '').toLowerCase() !== planTypeLower;
@@ -652,7 +654,7 @@ app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async
     } else if (type === 'addon' && addonApps) {
       const addonType = addonApps; // '250', '500', '1000'
       const addonPrice = parseFloat(amountPaid);
-      const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD/gi, '') || '0');
+      const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD|AED|SAR|QAR|KWD|BHD|OMR/gi, '') || '0');
       const newAmountPaid = currentAmountPaid + addonPrice;
       const existingAddons = existingClient.addons || [];
       const newAddon = { type: addonType, price: addonPrice, addedAt: currentDate };
@@ -1449,13 +1451,14 @@ export const createOrUpdateClient = async (req, res) => {
 
     // Resolve currency: explicit value from body first (symbol or ISO code), then the
     // amountPaid prefix. Anything outside the supported list falls back to USD.
-    const currencySymbolMap = { "$": "USD", "₹": "INR", "£": "GBP", "€": "EUR", "CAD": "CAD", "AUD": "AUD" };
-    const SUPPORTED_CURRENCIES = ["USD", "INR", "GBP", "EUR", "CAD", "AUD"];
-    const CURRENCY_PREFIX = { USD: "$", INR: "₹", GBP: "£", EUR: "€", CAD: "CAD", AUD: "AUD" };
-    const CURRENCY_COUNTRY = { CAD: "Canada", AUD: "Australia", GBP: "UK", EUR: "Europe" };
+    const currencySymbolMap = { "$": "USD", "₹": "INR", "£": "GBP", "€": "EUR", "CAD": "CAD", "AUD": "AUD", "AED": "AED", "SAR": "SAR", "QAR": "QAR", "KWD": "KWD", "BHD": "BHD", "OMR": "OMR" };
+    const SUPPORTED_CURRENCIES = ["USD", "INR", "GBP", "EUR", "CAD", "AUD", "AED", "SAR", "QAR", "KWD", "BHD", "OMR"];
+    const CURRENCY_PREFIX = { USD: "$", INR: "₹", GBP: "£", EUR: "€", CAD: "CAD", AUD: "AUD", AED: "AED", SAR: "SAR", QAR: "QAR", KWD: "KWD", BHD: "BHD", OMR: "OMR" };
+    const CURRENCY_COUNTRY = { CAD: "Canada", AUD: "Australia", GBP: "UK", EUR: "Europe", AED: "UAE", SAR: "Saudi Arabia", QAR: "Qatar", KWD: "Kuwait", BHD: "Bahrain", OMR: "Oman" };
     const amountPaidStr = String(amountPaid || "").trim();
     const amountDetected = amountPaidStr.toUpperCase().startsWith("CAD") ? "CAD"
       : amountPaidStr.toUpperCase().startsWith("AUD") ? "AUD"
+      : GULF_CURRENCIES.includes(amountPaidStr.slice(0, 3).toUpperCase()) ? amountPaidStr.slice(0, 3).toUpperCase()
       : amountPaidStr.startsWith("₹") ? "INR"
       : amountPaidStr.startsWith("£") ? "GBP"
       : amountPaidStr.startsWith("€") ? "EUR"
@@ -1861,7 +1864,7 @@ const upgradeClientPlan = async (req, res) => {
       return res.status(404).json({ success: false, error: 'Client not found' });
     }
 
-    const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD/gi, '') || '0');
+    const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD|AED|SAR|QAR|KWD|BHD|OMR/gi, '') || '0');
     const currentPlanPrice = existingClient.planPrice || 0;
     const upgradeDifference = planPrice - currentPlanPrice;
     const newAmountPaid = currentAmountPaid + upgradeDifference;
@@ -1955,7 +1958,7 @@ const addClientAddon = async (req, res) => {
       return res.status(404).json({ success: false, error: 'Client not found' });
     }
 
-    const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD/gi, '') || '0');
+    const currentAmountPaid = parseFloat(existingClient.amountPaid?.toString().replace(/[$₹£€,\s]|CAD|AUD|AED|SAR|QAR|KWD|BHD|OMR/gi, '') || '0');
     const newAmountPaid = currentAmountPaid + parseFloat(addonPrice);
 
     const newAddon = {
@@ -4646,10 +4649,11 @@ app.post('/api/analytics/client-job-analysis', optionalVerifyToken, restrictAnal
       onboardingPhase: !!c.onboardingPhase,
       pausedAt: c.pausedAt != null ? new Date(c.pausedAt).toISOString() : null,
       clientCountry: (() => {
-        if (c.clientCountry === 'USA' || c.clientCountry === 'Canada' || c.clientCountry === 'UK' || c.clientCountry === 'Australia' || c.clientCountry === 'Europe') return c.clientCountry;
+        if (CLIENT_COUNTRIES.includes(c.clientCountry)) return c.clientCountry;
         const amt = String(c.amountPaid || '');
         if (amt.startsWith('CAD')) return 'Canada';
         if (amt.startsWith('AUD')) return 'Australia';
+        if (GULF_COUNTRY_BY_CURRENCY[amt.slice(0, 3)]) return GULF_COUNTRY_BY_CURRENCY[amt.slice(0, 3)];
         if (amt.startsWith('£')) return 'UK';
         if (amt.startsWith('€')) return 'Europe';
         if (amt.startsWith('$') || amt.startsWith('₹')) return 'USA';
@@ -5431,7 +5435,7 @@ const getRevenueStats = async (req, res) => {
       // If amountPaid is a string, parse it to a number
       if (typeof amountPaid === 'string') {
         // Remove currency symbols ($, ₹, £, CAD, AUD) and any whitespace
-        amountPaid = amountPaid.replace(/[$₹£€,\s]|CAD|AUD/gi, '').trim();
+        amountPaid = amountPaid.replace(/[$₹£€,\s]|CAD|AUD|AED|SAR|QAR|KWD|BHD|OMR/gi, '').trim();
         // Convert to number, default to 0 if invalid
         amountPaid = parseFloat(amountPaid) || 0;
       }
@@ -5662,8 +5666,8 @@ const updateClientCountry = async (req, res) => {
       ).select('email clientCountry').lean();
     } else {
       const v = String(raw).trim();
-      if (!['USA', 'Canada', 'UK', 'Australia', 'Europe'].includes(v)) {
-        return res.status(400).json({ error: 'clientCountry must be USA, Canada, UK, Australia, or Europe' });
+      if (!CLIENT_COUNTRIES.includes(v)) {
+        return res.status(400).json({ error: `clientCountry must be one of: ${CLIENT_COUNTRIES.join(', ')}` });
       }
       client = await ClientModel.findOneAndUpdate(
         { email: emailLower },

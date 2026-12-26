@@ -498,6 +498,12 @@ const ClientDetails = ({ clientEmail, onClose, userRole = 'admin', onStatusUpdat
                                 <option value="£">£ (GBP)</option>
                                 <option value="AUD">AUD</option>
                                 <option value="€">€ (EUR)</option>
+                                <option value="AED">AED</option>
+                                <option value="SAR">SAR</option>
+                                <option value="QAR">QAR</option>
+                                <option value="KWD">KWD</option>
+                                <option value="BHD">BHD</option>
+                                <option value="OMR">OMR</option>
                               </select>
                             </div>
                             <div className="col-span-3">
