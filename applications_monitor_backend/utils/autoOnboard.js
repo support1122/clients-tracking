@@ -15,7 +15,7 @@ export const DEFAULT_DASHBOARD_PASSWORD = 'flashfire@123';
 export const DASHBOARD_LOGIN_URL = 'https://portal.flashfirejobs.com/';
 
 const EMAIL_RE = /^[^\s@()<>]+@[^\s@()<>]+\.[^\s@()<>]+$/;
-const COUNTRIES = ['USA', 'Canada', 'UK', 'Australia', 'Europe'];
+const COUNTRIES = ['USA', 'Canada', 'UK', 'Australia', 'Europe', 'UAE', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Bahrain', 'Oman'];
 const HANDLER_TIMEOUT_MS = 30_000;
 
 /** @returns {boolean} constant-time comparison of two secrets */

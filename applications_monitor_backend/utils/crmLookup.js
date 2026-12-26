@@ -16,6 +16,12 @@ import mongoose from 'mongoose';
 const PHONE_TO_COUNTRY = {
   '+44': 'UK',
   '+61': 'Australia',
+  '+971': 'UAE',
+  '+966': 'Saudi Arabia',
+  '+974': 'Qatar',
+  '+965': 'Kuwait',
+  '+973': 'Bahrain',
+  '+968': 'Oman',
   '+91': 'India',
   '+92': 'India',   // Pakistan — no matching country in COUNTRIES list, skip
   '+49': 'Europe',

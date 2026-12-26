@@ -158,7 +158,7 @@ export const ClientSchema = new mongoose.Schema({
   /** ISO currency code the client paid in (amountPaid also carries a symbol/code prefix). */
   currency: {
     type: String,
-    enum: ["USD", "INR", "GBP", "EUR", "CAD", "AUD"],
+    enum: ["USD", "INR", "GBP", "EUR", "CAD", "AUD", "AED", "SAR", "QAR", "KWD", "BHD", "OMR"],
     default: "USD"
   },
   amountPaidDate: {
@@ -175,7 +175,7 @@ export const ClientSchema = new mongoose.Schema({
   /** Client Job Analysis: USA / Canada / UK / Australia / Europe (optional until set). */
   clientCountry: {
     type: String,
-    enum: ["USA", "Canada", "UK", "Australia", "Europe"],
+    enum: ["USA", "Canada", "UK", "Australia", "Europe", "UAE", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman"],
     required: false,
     default: undefined,
   },

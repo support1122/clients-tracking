@@ -7,11 +7,13 @@
  * @param {string} amountStr - The amount string with currency symbol
  * @returns {number} - The numeric amount
  */
+import { GULF_CURRENCIES } from './countries';
+
 export const parseAmount = (amountStr) => {
   if (!amountStr) return 0;
   const str = amountStr.toString();
   // Remove currency symbols and whitespace: $, ₹, CAD, commas, spaces
-  const cleaned = str.replace(/[$₹£€,\s]|CAD|AUD/gi, '').trim();
+  const cleaned = str.replace(/[$₹£€,\s]|CAD|AUD|AED|SAR|QAR|KWD|BHD|OMR/gi, '').trim();
   return parseFloat(cleaned) || 0;
 };
 
@@ -25,6 +27,7 @@ export const extractCurrency = (amountStr) => {
   const str = amountStr.toString();
   if (str.startsWith('CAD')) return 'CAD';
   if (str.startsWith('AUD')) return 'AUD';
+  if (GULF_CURRENCIES.includes(str.slice(0, 3))) return str.slice(0, 3);
   if (str.startsWith('₹')) return '₹';
   if (str.startsWith('£')) return '£';
   if (str.startsWith('€')) return '€';
@@ -45,7 +48,9 @@ export const formatAmount = (amount, currency = '') => {
     currency = extractCurrency(amount);
   }
   
-  if (currency === 'CAD') {
+  if (GULF_CURRENCIES.includes(currency)) {
+    return `${currency} ${numAmount.toLocaleString()}`;
+  } else if (currency === 'CAD') {
     return `CAD ${numAmount.toLocaleString()}`;
   } else if (currency === 'AUD') {
     return `AUD ${numAmount.toLocaleString()}`;
@@ -70,6 +75,7 @@ export const formatAmount = (amount, currency = '') => {
 export const getCurrencyPrefix = (currency) => {
   if (currency === 'CAD') return 'CAD';
   if (currency === 'AUD') return 'AUD';
+  if (GULF_CURRENCIES.includes(currency)) return currency;
   if (currency === '₹') return '₹';
   if (currency === '£') return '£';
   if (currency === '€') return '€';

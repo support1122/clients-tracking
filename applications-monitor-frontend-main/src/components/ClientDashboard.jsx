@@ -1227,6 +1227,12 @@ export default function ClientDashboard() {
                             <option value="CAD">CAD</option>
                             <option value="GBP">GBP</option>
                             <option value="AUD">AUD</option>
+                            <option value="AED">AED</option>
+                            <option value="SAR">SAR</option>
+                            <option value="QAR">QAR</option>
+                            <option value="KWD">KWD</option>
+                            <option value="BHD">BHD</option>
+                            <option value="OMR">OMR</option>
                             <option value="EUR">EUR</option>
                           </select>
                           <input
@@ -1323,6 +1329,12 @@ export default function ClientDashboard() {
                             <option value="CAD">CAD</option>
                             <option value="GBP">GBP</option>
                             <option value="AUD">AUD</option>
+                            <option value="AED">AED</option>
+                            <option value="SAR">SAR</option>
+                            <option value="QAR">QAR</option>
+                            <option value="KWD">KWD</option>
+                            <option value="BHD">BHD</option>
+                            <option value="OMR">OMR</option>
                             <option value="EUR">EUR</option>
                           </select>
                           <input

@@ -121,7 +121,7 @@ async function ensureClientChannel({ deps, config, user, onboardingJob, tracking
   return made.id;
 }
 
-const CURRENCY_COUNTRY = { GBP: 'uk', USD: 'us', AUD: 'au', CAD: 'ca', EUR: 'eu', INR: 'in' };
+const CURRENCY_COUNTRY = { GBP: 'uk', USD: 'us', AUD: 'au', CAD: 'ca', EUR: 'eu', INR: 'in', AED: 'uae', SAR: 'saudi', QAR: 'qatar', KWD: 'kuwait', BHD: 'bahrain', OMR: 'oman' };
 
 function clientChannelName({ user, onboardingJob, tracking, userId }) {
   const country = tracking?.clientCountry
